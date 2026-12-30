@@ -1,3 +1,35 @@
+# SmartTube Family
+
+Bản mod cho Android TV của [huythedev/SmartTube](https://github.com/huythedev/SmartTube/releases). Có thể cài song song với SmartTube gốc. Chọn APK **stable** để sử dụng hằng ngày.
+
+- Để truyền trực tiếp, mở SmartTube Family trên TV, kết nối điện thoại với cùng mạng nội bộ và mở **YouTube → Truyền → SmartTube Family**. Trên Android TV 5 trở lên, bản cài mới bật tính năng tìm TV qua DIAL. Các điện thoại khác trong cùng mạng cũng có thể tìm và gửi video tới TV. Chỉ bật trên mạng tin cậy.
+- Nếu từng tắt DIAL, chọn **Ghép điện thoại → Cho phép tìm TV qua Wi-Fi** hoặc vào **Cài đặt → Điều khiển từ xa → Hiển thị trong danh sách truyền của YouTube (DIAL)**. Đây cũng là chỗ để tắt tính năng. Khi TV dùng dây mạng, điện thoại vẫn có thể tìm thấy TV nếu cả hai cùng mạng con và router cho phép multicast. Mạng khách, VPN và chế độ cách ly thiết bị có thể chặn tìm kiếm.
+- Nếu danh sách Truyền vẫn trống, dùng mã TV. Mở menu trái, chọn **Ghép điện thoại** và nhấn OK. Mở YouTube trên điện thoại, nhấn **Truyền → Liên kết bằng mã TV**, rồi nhập mã. Nếu mã hết hạn, chọn **Lấy mã mới** trên TV.
+- Để đổi các mục đang hiện, vào **Cài đặt → Chung → Cài đặt bảng điều khiển cạnh**. Mục **Trẻ em** mở nội dung dành cho trẻ. Chế độ trẻ em và mật khẩu Cài đặt vẫn được quản lý riêng.
+- Ứng dụng kiểm tra cập nhật khi khởi động theo cài đặt thông báo. Để kiểm tra ngay, chọn **Cài đặt → Giới thiệu → Kiểm tra bản cập nhật**.
+
+## Lấy APK sau khi push
+
+Mở [Actions → Build SmartTube Family APK](https://github.com/huythedev/SmartTube/actions/workflows/CI.yml), chọn lần chạy ứng với commit rồi tải tệp trong **Artifacts**. Giải nén trước khi chép APK sang TV.
+
+- **SmartTube-Family-debug** gồm hai APK universal để thử nghiệm. Mỗi máy chạy CI có thể dùng khóa debug khác. Không dùng APK debug làm bản cập nhật cho bản release đã ký.
+- **SmartTube-Family-release** xuất hiện trên nhánh master khi đã cấu hình khóa ký trong GitHub Secrets. Dùng APK stable của bộ này cho TV gia đình. Xem [AGENTS.md](AGENTS.md) để thiết lập CI và kiểm tra trước khi phát hành.
+
+## Phát hành bản cập nhật
+
+Dùng JDK 17, Android SDK 34 và các submodule của dự án. Giữ bản sao an toàn của khóa ký và `keystore.properties` ở ngoài thư mục mã nguồn. Đường dẫn `storeFile` được tính từ thư mục `smarttubetv`. Mỗi lần phát hành cần dùng lại đúng khóa, tăng `versionCode` và đổi `versionName` trong [smarttubetv/build.gradle](smarttubetv/build.gradle).
+
+```sh
+git submodule update --init --recursive
+./gradlew :smarttubetv:familyRelease -Pchangelog="Nội dung thay đổi"
+```
+
+Tạo một GitHub Release công khai ở repo `huythedev/SmartTube`. Đính kèm cả bốn tệp từ `smarttubetv/build/outputs/family/<versionName>/` trước khi chọn **Set as the latest release** và xuất bản. Giữ nguyên tên hai APK, `latest.json` và `latest-beta.json`. Các tệp JSON chứa tên phiên bản, mã phiên bản và đường dẫn tải APK tương ứng. Nếu chưa có release kèm các tệp trên, ứng dụng sẽ báo lỗi khi kiểm tra thủ công.
+
+---
+
+## Tài liệu SmartTube gốc
+
 [<img src="images/badge_fdroid.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/app.smarttube.fdroid/)
 [<img src="images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/yuliskov/SmartTube/releases)
 
@@ -147,14 +179,7 @@ You can select which categories you want to skip in the settings. Unlike the bro
 
 ### Casting
 
-To cast videos from your phone (or other devices), you must link that device to your TV. Unlike the original YouTube app, SmartTube does not automatically show up when you are in the same wifi network. How to link your smartphone and TV:
-
-1. open SmartTube and go to settings
-2. go to "Remote control" (2nd option)
-3. open your YouTube app on your phone, go to settings > General > watch on TV
-4. click on _connect using TV-code_ and enter the code from your TV
-
-[**Screenshot guide**](https://t.me/SmartTubeEN/8514)
+Open SmartTube Family and look for it in the YouTube Cast list on the same IPv4 LAN. You can enable or disable discovery under **Settings → Remote control → Show in YouTube cast list (DIAL)**. If your network blocks discovery, select **Pair phone** in the TV sidebar, then **Cast → Link with TV code** on the phone.
 
 Due to technical limitations, you need to open the app on the TV before casting; SmartTube cannot automatically wake up the TV.
 

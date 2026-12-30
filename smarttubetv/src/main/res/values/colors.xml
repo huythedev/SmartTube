@@ -32,9 +32,9 @@
 
     <!-- Dark color scheme -->
     <color name="scheme_grey_background">#181818</color>
-    <color name="scheme_grey_background_dark">#181818</color>
-    <color name="scheme_grey_shelf_background_dark">#000000</color>
-    <color name="scheme_grey_card_background_dark">#121212</color>
+    <color name="scheme_grey_background_dark">#0F0F0F</color>
+    <color name="scheme_grey_shelf_background_dark">#0F0F0F</color>
+    <color name="scheme_grey_card_background_dark">@color/scheme_grey_shelf_background_dark</color>
 
     <!-- Red color scheme -->
     <color name="scheme_red_background">#131313</color>

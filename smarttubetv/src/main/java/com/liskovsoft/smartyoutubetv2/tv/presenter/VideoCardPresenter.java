@@ -113,6 +113,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         TextView contentText = view.findViewById(R.id.content_text);
         if (contentText != null) {
             contentText.setTextColor(textColor);
+            contentText.setAlpha(selected ? 1f : 0.78f);
         }
     }
 

@@ -282,6 +282,15 @@ public class MarqueeTextViewCompat extends TextView {
     }
 
     @Override
+    protected void drawableStateChanged() {
+        super.drawableStateChanged();
+        // The off-screen marquee has no parent to inherit the focused text color from.
+        if (mTextView != null && getTextColors().isStateful()) {
+            mTextView.setTextColor(getCurrentTextColor());
+        }
+    }
+
+    @Override
     public void setTextColor(int color) {
         super.setTextColor(color);
         if (mTextView != null) {

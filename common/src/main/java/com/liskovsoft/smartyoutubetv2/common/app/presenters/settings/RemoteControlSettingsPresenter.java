@@ -100,9 +100,6 @@ public class RemoteControlSettingsPresenter extends BasePresenter<Void> {
     private void appendAddDeviceButton(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(
                 getContext().getString(R.string.dialog_add_device), option -> {
-                    mRemoteControlData.enableDeviceLink(true);
-                    Utils.updateRemoteControlService(getContext());
-
                     // Background playback on Android 10 and above
                     // Shows overlay dialog if needed (alive activity required)
                     if (!PermissionHelpers.hasOverlayPermissions(getContext())) {
@@ -132,6 +129,7 @@ public class RemoteControlSettingsPresenter extends BasePresenter<Void> {
                     MessageHelpers.showMessage(getContext(), R.string.msg_done);
                     settingsPresenter.closeDialog();
 
+                    mRemoteControlData.enableDial(false);
                     mRemoteControlData.enableDeviceLink(false);
                     Utils.updateRemoteControlService(getContext());
                 }

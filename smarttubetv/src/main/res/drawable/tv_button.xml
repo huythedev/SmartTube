@@ -1,0 +1,10 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/tv_button_focus" />
+    <item android:state_pressed="true" android:drawable="@drawable/tv_button_focus" />
+    <item>
+        <shape>
+            <solid android:color="#303030" />
+            <corners android:radius="32dp" />
+        </shape>
+    </item>
+</selector>

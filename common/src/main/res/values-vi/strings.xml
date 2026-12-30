@@ -437,7 +437,13 @@
     <string name="player_ending_time">Kết thúc vào %s</string>
     <string name="badge_new_content">NỘI DUNG MỚI</string>
     <string name="badge_live">TRỰC TIẾP</string>
-    <string name="add_device_view_description">Để liên kết thiết bị, nhập mã này trong ứng dụng YouTube trên điện thoại của bạn tại mục Cài đặt/Xem trên TV\nLưu ý: Chỉ hoạt động với bàn phím Gboard!</string>
+    <string name="pair_phone">Ghép điện thoại</string>
+    <string name="pair_phone_hint">Dùng điện thoại để chọn video và điều khiển phát trên TV này.</string>
+    <string name="show_tv_code">Hiện mã TV</string>
+    <string name="pair_enable_cast">Cho phép tìm TV qua Wi-Fi</string>
+    <string name="pair_new_code">Lấy mã mới</string>
+    <string name="pair_code_error">Không lấy được mã. Hãy kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="add_device_view_description">1.  Mở YouTube trên điện thoại và nhấn biểu tượng Truyền.\n2.  Chọn “Liên kết bằng mã TV” rồi nhập dãy số bên dưới.</string>
     <string name="playback_controls_repeat_pause">Dừng lặp lại</string>
     <string name="playback_controls_repeat_list">Danh sách video lặp lại</string>
     <string name="action_subscribe_off">Đăng ký Tắt</string>

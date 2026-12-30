@@ -26,6 +26,7 @@ public class SidebarService implements ProfileChangeListener {
     private final AppPrefs mPrefs;
     private boolean mIsSettingsSectionEnabled;
     private int mBootSectionId;
+    public static final int SECTION_PAIR_PHONE = 29; // Local section in the built-in ID range
     private final static int RESERVED_ID = 100;
 
     private SidebarService(Context context) {
@@ -236,30 +237,36 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     private void initSections() {
-        mDefaultSections.put(R.string.header_notifications, MediaGroup.TYPE_NOTIFICATIONS);
         mDefaultSections.put(R.string.header_home, MediaGroup.TYPE_HOME);
-        mDefaultSections.put(R.string.header_shorts, MediaGroup.TYPE_SHORTS);
-        mDefaultSections.put(R.string.header_trending, MediaGroup.TYPE_TRENDING);
         mDefaultSections.put(R.string.header_kids_home, MediaGroup.TYPE_KIDS_HOME);
-        mDefaultSections.put(R.string.header_sports, MediaGroup.TYPE_SPORTS);
-        mDefaultSections.put(R.string.badge_live, MediaGroup.TYPE_LIVE);
-        mDefaultSections.put(R.string.header_gaming, MediaGroup.TYPE_GAMING);
-        mDefaultSections.put(R.string.header_news, MediaGroup.TYPE_NEWS);
-        mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
-        mDefaultSections.put(R.string.header_channels, MediaGroup.TYPE_CHANNEL_UPLOADS);
+        mDefaultSections.put(R.string.pair_phone, SECTION_PAIR_PHONE);
+        mDefaultSections.put(R.string.header_shorts, MediaGroup.TYPE_SHORTS);
         mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
+        mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
+        mDefaultSections.put(R.string.badge_live, MediaGroup.TYPE_LIVE);
         mDefaultSections.put(R.string.header_history, MediaGroup.TYPE_HISTORY);
-        mDefaultSections.put(R.string.header_blocked_channels, MediaGroup.TYPE_BLOCKED_CHANNELS);
         mDefaultSections.put(R.string.header_playlists, MediaGroup.TYPE_USER_PLAYLISTS);
-        mDefaultSections.put(R.string.my_videos, MediaGroup.TYPE_MY_VIDEOS);
-        mDefaultSections.put(R.string.playback_queue_category_title, MediaGroup.TYPE_PLAYBACK_QUEUE);
         mDefaultSections.put(R.string.header_settings, MediaGroup.TYPE_SETTINGS);
+        mDefaultSections.put(R.string.header_channels, MediaGroup.TYPE_CHANNEL_UPLOADS);
+        mDefaultSections.put(R.string.header_sports, MediaGroup.TYPE_SPORTS);
+        mDefaultSections.put(R.string.header_news, MediaGroup.TYPE_NEWS);
+        mDefaultSections.put(R.string.header_gaming, MediaGroup.TYPE_GAMING);
+        mDefaultSections.put(R.string.my_videos, MediaGroup.TYPE_MY_VIDEOS);
+        mDefaultSections.put(R.string.header_trending, MediaGroup.TYPE_TRENDING);
+        mDefaultSections.put(R.string.header_notifications, MediaGroup.TYPE_NOTIFICATIONS);
+        mDefaultSections.put(R.string.header_blocked_channels, MediaGroup.TYPE_BLOCKED_CHANNELS);
+        mDefaultSections.put(R.string.playback_queue_category_title, MediaGroup.TYPE_PLAYBACK_QUEUE);
     }
 
     private void initPinnedItems() {
         for (int sectionId : mDefaultSections.values()) {
             // Hidden sections
             enableSection(sectionId, !Helpers.equalsAny(sectionId, new int[] {
+                    MediaGroup.TYPE_SPORTS,
+                    MediaGroup.TYPE_NEWS,
+                    MediaGroup.TYPE_GAMING,
+                    MediaGroup.TYPE_MY_VIDEOS,
+                    MediaGroup.TYPE_CHANNEL_UPLOADS,
                     MediaGroup.TYPE_NOTIFICATIONS,
                     MediaGroup.TYPE_PLAYBACK_QUEUE,
                     MediaGroup.TYPE_TRENDING,
@@ -300,6 +307,9 @@ public class SidebarService implements ProfileChangeListener {
 
         if (mPinnedItems.isEmpty()) {
             initPinnedItems();
+        } else if (!Helpers.parseBoolean(split, 3, false)) {
+            // Add the shortcut once to older profiles and respect later removals.
+            enableSection(SECTION_PAIR_PHONE, true);
         }
 
         // Backward compatibility
@@ -321,7 +331,7 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     public void persistState() {
-        mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled));
+        mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled, true));
     }
 
     @Override

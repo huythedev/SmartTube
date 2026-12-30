@@ -1,43 +1,11 @@
 apply from: gradle.ext.sharedModulesConstants
 
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-        jcenter()
-    }
-
-    dependencies {
-        // These docs use an open ended version so that our plugin
-        // can be updated quickly in response to Android tooling updates
-
-        // Check that you have the Google Services Gradle plugin v4.3.2 or later
-        // (if not, add it).
-        classpath 'com.google.gms:google-services:4.3.15'
-
-        // Add the Crashlytics Gradle plugin.
-        // https://firebase.google.com/docs/crashlytics/get-started?platform=android
-        // https://firebase.google.com/docs/android/setup
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.7.1'
-    }
-}
-
 apply plugin: 'com.android.application'
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
-}
-
-// The first letter of the flavor name must be in uppercase
-if (new File("${projectDir}/google-services.json").exists() && (getGradle().getStartParameter().getTaskRequests().toString().contains("Stbeta") ||
-        getGradle().getStartParameter().getTaskRequests().toString().contains("Ststable"))) {
-    // Google Services Gradle plugin (transforms google-services.json file)
-    apply plugin: 'com.google.gms.google-services'
-
-    // Apply the Crashlytics Gradle plugin
-    apply plugin: 'com.google.firebase.crashlytics'
 }
 
 android {
@@ -57,8 +25,8 @@ android {
         applicationId "app.smarttube"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 2497
-        versionName "33.07"
+        versionCode 2499
+        versionName "33.07.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 
@@ -71,7 +39,7 @@ android {
 
         // The content of Universal apk
         ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a'
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86'
         }
     }
 
@@ -107,12 +75,6 @@ android {
 
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 
-            if (keystorePropertiesFile.exists()) {
-                signingConfig signingConfigs.release
-            }
-        }
-        // Use same key for release and debug for testing
-        debug {
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
@@ -160,11 +122,11 @@ android {
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
     productFlavors {
         stbeta {
-            applicationId "org.smarttube.beta"
+            applicationId "io.github.huythedev.smarttube.beta"
             targetSdkVersion project.properties.compileSdkVersion
         }
         ststable {
-            applicationId "org.smarttube.stable"
+            applicationId "io.github.huythedev.smarttube.stable"
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {
@@ -217,7 +179,7 @@ dependencies {
     //////// END EXOPLAYER //////////
 
     testImplementation 'junit:junit:' + junitVersion
-    testImplementation 'org.robolectric:robolectric:' + robolectricVersion
+    testImplementation 'org.robolectric:robolectric:4.10.3' // 4.6 uses Unsafe.defineAnonymousClass, removed in JDK 17.
     androidTestImplementation 'androidx.test.ext:junit:' + testXSupportVersion
     androidTestImplementation 'androidx.test.ext:truth:' + testXSupportVersion
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
@@ -236,16 +198,6 @@ dependencies {
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 
-    // Add the Firebase Crashlytics SDK.
-
-    stbetaImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) {
-        transitive = true
-    }
-
-    ststableImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) {
-        transitive = true
-    }
-
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
     implementation 'net.gotev:speech:' + gotevSpeechVersion
@@ -254,4 +206,31 @@ dependencies {
     implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
 
     implementation 'androidx.work:work-runtime:' + workVersion
+}
+
+// Upload these four files together to the latest public GitHub release.
+tasks.register('familyRelease') {
+    dependsOn 'assembleStstableRelease', 'assembleStbetaRelease'
+    doLast {
+        if (!keystorePropertiesFile.exists()) {
+            throw new GradleException("Configure keystore.properties before packaging updates.")
+        }
+        def target = file("$buildDir/outputs/family/${android.defaultConfig.versionName}")
+        def baseUrl = 'https://github.com/huythedev/SmartTube/releases/latest/download'
+        [ststable: 'latest.json', stbeta: 'latest-beta.json'].each { flavor, manifest ->
+            def dir = file("$buildDir/outputs/apk/$flavor/release")
+            def metadata = new groovy.json.JsonSlurper().parse(new File(dir, 'output-metadata.json'))
+            def apk = metadata.elements.find { it.type == 'UNIVERSAL' }
+            def source = new File(dir, apk.outputFile)
+            assert source.isFile() && metadata.applicationId == "io.github.huythedev.smarttube.${flavor.substring(2)}"
+            copy {
+                from source
+                into target
+            }
+            def update = ['package': [downloadUrl: "$baseUrl/$apk.outputFile"],
+                          (apk.versionName): [versionCode: apk.versionCode,
+                                              changelog: [project.findProperty('changelog') ?: "SmartTube Family $apk.versionName"]]]
+            new File(target, manifest).setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(update)) + '\n', 'UTF-8')
+        }
+    }
 }

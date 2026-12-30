@@ -10,8 +10,25 @@ import androidx.appcompat.app.AlertDialog;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
 public class SimpleEditDialog {
+    public static void withSettingsPassword(Context context, Runnable action) {
+        String password = GeneralData.instance(context).getSettingsPassword();
+        if (password == null) {
+            action.run();
+            return;
+        }
+
+        showPassword(context, context.getString(R.string.enter_settings_password), null, value -> {
+            if (!Utils.passwordMatch(password, value)) {
+                return false;
+            }
+            action.run();
+            return true;
+        });
+    }
+
     public interface OnChange {
         boolean onChange(String newValue);
     }

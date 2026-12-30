@@ -1,0 +1,82 @@
+package com.liskovsoft.smartyoutubetv2.tv;
+
+import static org.junit.Assert.*;
+
+import android.app.Application;
+import android.graphics.Color;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import androidx.leanback.widget.HeaderItem;
+import androidx.leanback.widget.PageRow;
+import androidx.leanback.widget.Presenter;
+
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28, application = Application.class, qualifiers = "vi-rVN-w960dp-h540dp-land-mdpi")
+public class FamilyBrowseTest {
+    @Test
+    public void pairingIsNearHomeAndCanBeRemovedAfterMigration() {
+        Application app = RuntimeEnvironment.getApplication();
+        GlobalPreferences.instance(app);
+        SidebarService sidebar = SidebarService.instance(app);
+        assertEquals(0, sidebar.getSectionIndex(MediaGroup.TYPE_HOME));
+        assertEquals(1, sidebar.getSectionIndex(MediaGroup.TYPE_KIDS_HOME));
+        assertEquals(2, sidebar.getSectionIndex(SidebarService.SECTION_PAIR_PHONE));
+
+        sidebar.enableSection(SidebarService.SECTION_PAIR_PHONE, false);
+        AppPrefs prefs = AppPrefs.instance(app);
+        String[] data = Helpers.splitData(prefs.getSidebarData());
+        prefs.setSidebarData(Helpers.mergeData(data[0], data[1], data[2]));
+        sidebar.onProfileChanged();
+        assertEquals(2, sidebar.getSectionIndex(SidebarService.SECTION_PAIR_PHONE));
+        sidebar.enableSection(SidebarService.SECTION_PAIR_PHONE, false);
+        sidebar.onProfileChanged();
+        assertFalse(sidebar.isSectionPinned(SidebarService.SECTION_PAIR_PHONE));
+    }
+
+    @Test
+    public void phoneLabelChangesColorWithRemoteFocus() {
+        Application app = RuntimeEnvironment.getApplication();
+        app.setTheme(R.style.App_Theme_DarkGrey_Browse);
+        IconHeaderItemPresenter presenter = new IconHeaderItemPresenter(R.drawable.settings_cast, null);
+        Presenter.ViewHolder holder = presenter.onCreateViewHolder(new FrameLayout(app));
+        presenter.onBindViewHolder(holder, new PageRow(new HeaderItem(SidebarService.SECTION_PAIR_PHONE,
+                app.getString(R.string.pair_phone))));
+        TextView label = holder.view.findViewById(R.id.header_label);
+        assertEquals("Ghép điện thoại", label.getText().toString());
+        assertEquals(Color.WHITE, label.getCurrentTextColor());
+        assertTrue(holder.view.requestFocus());
+        assertEquals(Color.rgb(15, 15, 15), label.getCurrentTextColor());
+    }
+
+    @Test
+    public void vietnameseCodeAndActionsFitOnTv() {
+        Application app = RuntimeEnvironment.getApplication();
+        app.setTheme(R.style.App_Theme_DarkGrey_GuidedStep);
+        View screen = LayoutInflater.from(app).inflate(R.layout.add_device, new FrameLayout(app), false);
+        TextView code = screen.findViewById(R.id.tv_code);
+        code.setText("012 345 678 901");
+        screen.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
+        screen.layout(0, 0, 960, 540);
+        assertEquals(1, code.getLineCount());
+        assertEquals(code.length(), code.getLayout().getLineEnd(0));
+        assertEquals("Lấy mã mới", ((TextView) screen.findViewById(R.id.pair_refresh)).getText().toString());
+        assertNotNull(screen.findViewById(R.id.pair_done));
+        assertFalse(screen.canScrollVertically(1));
+    }
+}

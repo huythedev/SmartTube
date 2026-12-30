@@ -6,6 +6,8 @@ import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
+import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.disposables.Disposable;
@@ -45,31 +47,25 @@ public class AddDevicePresenter extends BasePresenter<AddDeviceView> {
 
     @Override
     public void onViewInitialized() {
-        RxHelper.disposeActions(mDeviceCodeAction);
         updateDeviceCode();
     }
 
-    public void onActionClicked() {
-        if (getView() != null) {
-            getView().close();
-        }
-    }
-
-    private void updateDeviceCode() {
+    public void updateDeviceCode() {
+        RxHelper.disposeActions(mDeviceCodeAction);
         mDeviceCodeAction = mService.getRemoteControlService().getPairingCodeObserve()
-                .subscribe(
-                        deviceCode -> getView().showCode(deviceCode),
-                        error -> {
-                            Log.e(TAG, "Get pairing code error: %s", error.getMessage());
-                            if (getView() != null) {
-                                getView().showCode(error.getMessage());
-                            }
-                        }
-                );
+                .doOnError(error -> Log.e(TAG, "Get pairing code error: %s", error.getMessage()))
+                .onErrorReturnItem("")
+                .subscribe(code -> {
+                    if (getView() != null) {
+                        getView().showCode(code);
+                    }
+                });
     }
 
     public void start() {
         RxHelper.disposeActions(mDeviceCodeAction);
+        RemoteControlData.instance(getContext()).enableDeviceLink(true);
+        Utils.updateRemoteControlService(getContext());
         getViewManager().startView(AddDeviceView.class);
     }
 }

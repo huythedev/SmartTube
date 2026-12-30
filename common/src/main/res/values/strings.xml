@@ -479,7 +479,13 @@
     <string name="player_ending_time">Ends at %s</string>
     <string name="badge_new_content">NEW CONTENT</string>
     <string name="badge_live">LIVE</string>
-    <string name="add_device_view_description">To link the device enter this code on your phone\'s YouTube app in section Settings/Watch on TV\nNOTE: This only works with the Gboard keyboard!</string>
+    <string name="pair_phone">Pair phone</string>
+    <string name="pair_phone_hint">Use your phone to choose videos and control playback on this TV.</string>
+    <string name="show_tv_code">Show TV code</string>
+    <string name="pair_enable_cast">Show on Wi-Fi</string>
+    <string name="pair_new_code">Get a new code</string>
+    <string name="pair_code_error">Couldn’t get a code. Check your connection and try again.</string>
+    <string name="add_device_view_description">1.  Open YouTube on your phone and tap Cast.\n2.  Choose “Link with TV code” and enter the numbers below.</string>
     <string name="playback_controls_repeat_pause">Repeat Pause</string>
     <string name="playback_controls_repeat_list">Repeat List</string>
     <string name="action_subscribe_off">Subscribe Off</string>

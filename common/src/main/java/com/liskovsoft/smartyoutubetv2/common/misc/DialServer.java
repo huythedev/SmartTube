@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.BindException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.Inet4Address;
@@ -535,9 +536,6 @@ public class DialServer {
                     continue;
                 }
 
-                if (!httpReady()) {
-                    continue; // Never advertise a port we do not currently own.
-                }
                 LanAddress local = replyLanAddress(addresses, joined, packet.getAddress());
                 if (local == null) {
                     continue; // No matching IPv4 LAN. Do not advertise a guessed address.
@@ -591,17 +589,21 @@ public class DialServer {
         }
     }
 
-    private boolean httpReady() {
+    private int httpPort() {
         synchronized (mSocketLock) {
-            return mRunning && mHttpReady && mHttpSocket != null && !mHttpSocket.isClosed();
+            return mRunning && mHttpReady && mHttpSocket != null && !mHttpSocket.isClosed() ? mHttpSocket.getLocalPort() : -1;
         }
     }
 
     private void answerSearch(InetAddress address, int port, Inet4Address local) throws IOException {
+        int advertisedPort = httpPort();
+        if (advertisedPort < 1) {
+            return;
+        }
         String response = "HTTP/1.1 200 OK\r\n" +
                 "CACHE-CONTROL: max-age=1800\r\n" +
                 "EXT:\r\n" +
-                "LOCATION: http://" + local.getHostAddress() + ":" + HTTP_PORT + "/dd.xml\r\n" +
+                "LOCATION: http://" + local.getHostAddress() + ":" + advertisedPort + "/dd.xml\r\n" +
                 "SERVER: Linux/" + Build.VERSION.RELEASE + " UPnP/1.0 SmartTube/1.0\r\n" +
                 "ST: " + DIAL_ST + "\r\n" +
                 "USN: uuid:" + mUdn + "::" + DIAL_ST + "\r\n" +
@@ -609,7 +611,7 @@ public class DialServer {
                 "\r\n";
         byte[] data = response.getBytes("UTF-8");
         try (DatagramSocket socket = new DatagramSocket(new InetSocketAddress(local, 0))) {
-            if (httpReady()) {
+            if (advertisedPort == httpPort()) {
                 socket.send(new DatagramPacket(data, data.length, address, port));
             }
         }
@@ -627,7 +629,12 @@ public class DialServer {
                     mHttpSocket = socket;
                 }
                 socket.setReuseAddress(true);
-                socket.bind(new InetSocketAddress(HTTP_PORT));
+                try {
+                    socket.bind(new InetSocketAddress(HTTP_PORT));
+                } catch (BindException busy) {
+                    // Other SmartTube installations can already own the preferred port.
+                    socket.bind(new InetSocketAddress(0));
+                }
                 synchronized (mSocketLock) {
                     if (!mRunning) {
                         break;
@@ -635,7 +642,7 @@ public class DialServer {
                     mHttpReady = true;
                 }
                 delay = RETRY_MS;
-                Log.d(TAG, "HTTP listening on %s", HTTP_PORT);
+                Log.d(TAG, "HTTP listening on %s", socket.getLocalPort());
                 while (mRunning) {
                     Socket client = socket.accept();
                     synchronized (mSocketLock) {
@@ -674,6 +681,10 @@ public class DialServer {
 
     private void handle(Socket client) {
         try (Socket socket = client) {
+            // Serve only peers on the LAN we would advertise to this sender.
+            if (!socket.getLocalAddress().equals(replyAddress(mLanAddressSource.get(), socket.getInetAddress()))) {
+                return;
+            }
             socket.setSoTimeout(10_000);
             InputStream in = socket.getInputStream();
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, "UTF-8"));
@@ -716,12 +727,8 @@ public class DialServer {
                 return; // Ignore a late request belonging to a disabled DIAL instance.
             }
             OutputStream out = socket.getOutputStream();
-            InetAddress local = socket.getLocalAddress();
-            String host = local.getHostAddress();
-            if (!(local instanceof Inet4Address)) {
-                host = "[" + host + "]";
-            }
-            String base = "http://" + host + ":" + HTTP_PORT;
+            String host = socket.getLocalAddress().getHostAddress();
+            String base = "http://" + host + ":" + socket.getLocalPort();
             String appPath = "/apps/" + APP_NAME;
 
             if ("GET".equals(method) && path.startsWith("/dd.xml")) {
@@ -863,7 +870,7 @@ public class DialServer {
         }
 
         boolean contains(InetAddress remote) {
-            if (!(remote instanceof Inet4Address) || prefixLength < 0 || prefixLength > 32) {
+            if (!(remote instanceof Inet4Address) || prefixLength <= 0 || prefixLength > 32) {
                 return false;
             }
             byte[] a = address.getAddress();

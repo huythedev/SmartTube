@@ -2,8 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.utils;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.ActivityManager;
-import android.app.ActivityManager.RunningServiceInfo;
 import android.app.AlarmManager;
 import android.app.Instrumentation;
 import android.app.KeyguardManager;
@@ -11,7 +9,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.app.Service;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
@@ -250,11 +247,12 @@ public class Utils {
             return;
         }
 
+        Intent intent = new Intent(context, RemoteControlService.class);
         if (RemoteControlData.instance(context).isRemoteListeningEnabled()) {
-            // Service that prevents the app from destroying
-            startService(context, RemoteControlService.class);
+            // Even a running service must re-read the DIAL switch in onStartCommand.
+            ContextCompat.startForegroundService(context, intent);
         } else {
-            stopService(context, RemoteControlService.class);
+            context.stopService(intent);
         }
     }
 
@@ -634,35 +632,6 @@ public class Utils {
         return spannable;
     }
 
-    @SuppressWarnings("deprecation")
-    public static boolean isServiceRunning(Context context, Class<? extends Service> serviceClass) {
-        List<RunningServiceInfo> services = getRunningServices(context);
-
-        if (services == null) {
-            return false;
-        }
-
-        for (RunningServiceInfo service : services) {
-            if (serviceClass.getName().equals(service.service.getClassName())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static List<RunningServiceInfo> getRunningServices(Context context) {
-        ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-
-        try {
-            return manager.getRunningServices(Integer.MAX_VALUE);
-        } catch (NullPointerException e) {
-            // NullPointerException: Attempt to invoke interface method 'java.lang.Object android.os.Parcelable$Creator.createFromParcel(android.os.Parcel)' on a null object reference
-            e.printStackTrace();
-        }
-
-        return null;
-    }
-
     public static void cancelNotification(Context context, int notificationId) {
         NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         notificationManager.cancel(notificationId);
@@ -712,31 +681,6 @@ public class Utils {
     public static void showNotification(Context context, int notificationId, Notification notification) {
         NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         notificationManager.notify(notificationId, notification);
-    }
-
-    public static void startService(Context context, Class<? extends Service> serviceCls) {
-        if (isServiceRunning(context, serviceCls)) {
-            return;
-        }
-
-        Intent serviceIntent = new Intent(context, serviceCls);
-
-        // https://stackoverflow.com/questions/46445265/android-8-0-java-lang-illegalstateexception-not-allowed-to-start-service-inten
-        if (VERSION.SDK_INT >= 26) {
-            context.startForegroundService(serviceIntent);
-        } else {
-            context.startService(serviceIntent);
-        }
-    }
-
-    public static void stopService(Context context, Class<? extends Service> serviceCls) {
-        if (!isServiceRunning(context, serviceCls)) {
-            return;
-        }
-
-        Intent serviceIntent = new Intent(context, serviceCls);
-
-        context.stopService(serviceIntent);
     }
 
     public static void showRepeatInfo(Context context, int modeIndex) {

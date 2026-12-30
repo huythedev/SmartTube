@@ -46,6 +46,7 @@ public class DialServerRecoveryTest {
         DialServer.LanAddress address = lan("192.168.100.50", 27);
         assertTrue(address.contains(InetAddress.getByName("192.168.100.62")));
         assertFalse(address.contains(InetAddress.getByName("192.168.100.65")));
+        assertFalse(lan("192.168.100.50", 0).contains(InetAddress.getByName("10.0.0.1")));
         assertFalse(lan("192.168.100.50", -1).contains(InetAddress.getByName("192.168.100.50")));
     }
 

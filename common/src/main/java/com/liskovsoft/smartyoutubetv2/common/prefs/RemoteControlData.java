@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.Build;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
@@ -132,7 +133,7 @@ public class RemoteControlData extends DataChangeBase {
         mIsRemoteHistoryDisabled = Helpers.parseBoolean(split, 5, false);
         mLastVideo = Helpers.parseItem(split, 6, Video::fromString);
         mIsConnectedBefore = Helpers.parseBoolean(split, 7, false);
-        mIsDialEnabled = Helpers.parseBoolean(split, 8, false);
+        mIsDialEnabled = Helpers.parseBoolean(split, 8, Build.VERSION.SDK_INT >= 21);
         mDialUdn = Helpers.parseStr(split, 9);
     }
 

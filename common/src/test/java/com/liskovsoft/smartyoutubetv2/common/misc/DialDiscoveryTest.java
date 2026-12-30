@@ -5,15 +5,19 @@ import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -33,6 +37,12 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, application = Application.class)
 public class DialDiscoveryTest {
+    @Before
+    public void resetPreferences() {
+        ReflectionHelpers.setStaticField(AppPrefs.class, "sInstance", null);
+        ReflectionHelpers.setStaticField(RemoteControlData.class, "sInstance", null);
+    }
+
     @Test
     public void changingDiscoveryWhileCodePairingIsActiveUpdatesTheService() {
         Application app = RuntimeEnvironment.getApplication();
@@ -60,6 +70,19 @@ public class DialDiscoveryTest {
         data.enableDeviceLink(false);
         Utils.updateRemoteControlService(app);
         assertNotNull(shadowOf(app).getNextStoppedService());
+    }
+
+    @Test
+    public void existingTvCodePairingDoesNotOverrideSavedDiscoveryOptOut() {
+        Application app = RuntimeEnvironment.getApplication();
+        GlobalPreferences.instance(app);
+        String saved = Helpers.mergeData(null, null, true, false, false, false, null, false, false, "saved-tv");
+        AppPrefs.instance(app).setData("device_link_data", saved);
+        RemoteControlData data = RemoteControlData.instance(app);
+        assertTrue(data.isDeviceLinkEnabled());
+        assertTrue(data.isRemoteListeningEnabled());
+        assertFalse(data.isDialEnabled());
+        assertEquals("saved-tv", data.getDialUdn());
     }
 
     @Test

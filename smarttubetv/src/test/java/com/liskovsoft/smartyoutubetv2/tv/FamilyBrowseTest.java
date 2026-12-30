@@ -68,6 +68,9 @@ public class FamilyBrowseTest {
         Application app = RuntimeEnvironment.getApplication();
         app.setTheme(R.style.App_Theme_DarkGrey_GuidedStep);
         View screen = LayoutInflater.from(app).inflate(R.layout.add_device, new FrameLayout(app), false);
+        TextView enableCast = screen.findViewById(R.id.pair_enable_cast);
+        assertEquals(View.GONE, enableCast.getVisibility());
+        enableCast.setVisibility(View.VISIBLE);
         TextView code = screen.findViewById(R.id.tv_code);
         code.setText("012 345 678 901");
         screen.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
@@ -77,6 +80,9 @@ public class FamilyBrowseTest {
         assertEquals(code.length(), code.getLayout().getLineEnd(0));
         assertEquals("Lấy mã mới", ((TextView) screen.findViewById(R.id.pair_refresh)).getText().toString());
         assertNotNull(screen.findViewById(R.id.pair_done));
+        assertEquals("Cho phép tìm TV qua Wi-Fi", enableCast.getText().toString());
+        assertTrue(enableCast.getRight() <= ((View) enableCast.getParent()).getWidth());
+        assertEquals(1, enableCast.getLineCount());
         assertFalse(screen.canScrollVertically(1));
     }
 }

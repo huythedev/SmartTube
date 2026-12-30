@@ -1,40 +1,28 @@
 # SmartTube Family
 
-Bản mod cho Android TV của [huythedev/SmartTube](https://github.com/huythedev/SmartTube/releases). Có thể cài song song với SmartTube gốc. Chọn APK **stable** để sử dụng hằng ngày.
+An Android TV mod from [huythedev/SmartTube](https://github.com/huythedev/SmartTube/releases). It can be installed alongside the original SmartTube. Choose the **stable** APK for daily use.
 
-- Để truyền trực tiếp, mở SmartTube Family trên TV, kết nối điện thoại với cùng mạng nội bộ và mở **YouTube → Truyền → SmartTube Family**. Trên Android TV 5 trở lên, bản cài mới bật tính năng tìm TV qua DIAL. Các điện thoại khác trong cùng mạng cũng có thể tìm và gửi video tới TV. Chỉ bật trên mạng tin cậy.
-- Nếu từng tắt DIAL, chọn **Ghép điện thoại → Cho phép tìm TV qua Wi-Fi** hoặc vào **Cài đặt → Điều khiển từ xa → Hiển thị trong danh sách truyền của YouTube (DIAL)**. Đây cũng là chỗ để tắt tính năng. Khi TV dùng dây mạng, điện thoại vẫn có thể tìm thấy TV nếu cả hai cùng mạng con và router cho phép multicast. Mạng khách, VPN và chế độ cách ly thiết bị có thể chặn tìm kiếm.
-- Nếu danh sách Truyền vẫn trống, dùng mã TV. Mở menu trái, chọn **Ghép điện thoại** và nhấn OK. Mở YouTube trên điện thoại, nhấn **Truyền → Liên kết bằng mã TV**, rồi nhập mã. Nếu mã hết hạn, chọn **Lấy mã mới** trên TV.
-- Để đổi các mục đang hiện, vào **Cài đặt → Chung → Cài đặt bảng điều khiển cạnh**. Mục **Trẻ em** mở nội dung dành cho trẻ. Chế độ trẻ em và mật khẩu Cài đặt vẫn được quản lý riêng.
-- Ứng dụng kiểm tra cập nhật khi khởi động theo cài đặt thông báo. Để kiểm tra ngay, chọn **Cài đặt → Giới thiệu → Kiểm tra bản cập nhật**.
+- To cast, open SmartTube Family on the TV, connect the phone to the same local network and open **YouTube → Cast → SmartTube Family**. On Android TV 5 and later, new installs enable TV discovery over DIAL. Other phones on the same network can also find the TV and send video to it, so use this only on a trusted network.
+- If you turned DIAL off, choose **Pair phone → Show on Wi-Fi** or **Settings → Remote control → Show in YouTube cast list (DIAL)**. The latter is also where you turn it off. A TV on a wired connection can still be found if both devices share a subnet and the router allows multicast. Guest networks, VPNs and device isolation can block discovery.
+- If the Cast list is still empty, use a TV code. Open the left menu, choose **Pair phone** and press OK. In YouTube on the phone, tap **Cast → Link with TV code** and enter the code. If it expires, choose **Get a new code** on the TV.
+- To change the visible sections, go to **Settings → General → Set-up sections**. **Kids** opens children's content. Kids mode and the Settings password are managed separately.
+- The app checks for updates at startup and shows them according to the notification setting. To check now, choose **Settings → About → Check for updates**.
 
-## Tiếp tục phát triển
+## Development
 
-Đọc [trạng thái bàn giao](HANDOFF.md) trước, sau đó xem [quy ước, lệnh build và kiểm thử](AGENTS.md). Claude Code nhận cùng hướng dẫn qua [CLAUDE.md](CLAUDE.md).
+Read the [handoff notes](HANDOFF.md) first, then the [conventions, build commands and tests](AGENTS.md). Claude Code gets the same instructions through [CLAUDE.md](CLAUDE.md).
 
-## Lấy APK sau khi push
+## Updates and APKs
 
-Mở [Actions → Build SmartTube Family APK](https://github.com/huythedev/SmartTube/actions/workflows/CI.yml), chọn lần chạy ứng với commit rồi tải tệp trong **Artifacts**. Giải nén trước khi chép APK sang TV.
+Every push to `master` makes GitHub Actions test, build, sign and publish a new version to [Releases](https://github.com/huythedev/SmartTube/releases/latest). The app finds it at the next start.
 
-- **SmartTube-Family-debug** gồm hai APK universal để thử nghiệm. Mỗi máy chạy CI có thể dùng khóa debug khác. Không dùng APK debug làm bản cập nhật cho bản release đã ký.
-- **SmartTube-Family-release** xuất hiện trên nhánh master khi đã cấu hình khóa ký trong GitHub Secrets. Dùng APK stable của bộ này cho TV gia đình. Xem [AGENTS.md](AGENTS.md) để thiết lập CI và kiểm tra trước khi phát hành.
+To get test builds, open [Actions → Build SmartTube Family APK](https://github.com/huythedev/SmartTube/actions/workflows/CI.yml), choose the run for your commit and download **SmartTube-Family-debug** from **Artifacts**. Debug APKs may use a different key each time and cannot update a signed release.
 
-## Phát hành bản cập nhật
-
-Mỗi lần push lên `master`, GitHub Actions tự kiểm thử, build, ký và xuất bản bản mới nhất. App tự thấy bản cập nhật khi khởi động. Các bước dưới đây chỉ cần khi phát hành thủ công.
-
-Dùng JDK 17, Android SDK 34 và các submodule của dự án. Giữ bản sao an toàn của khóa ký và `keystore.properties` ở ngoài thư mục mã nguồn. Đường dẫn `storeFile` được tính từ thư mục `smarttubetv`. Mỗi lần phát hành cần dùng lại đúng khóa, tăng `versionCode` và đổi `versionName` trong [smarttubetv/build.gradle](smarttubetv/build.gradle).
-
-```sh
-git submodule update --init --recursive
-./gradlew :smarttubetv:familyRelease -Pchangelog="Nội dung thay đổi"
-```
-
-Tạo một GitHub Release công khai ở repo `huythedev/SmartTube`. Đính kèm cả bốn tệp từ `smarttubetv/build/outputs/family/<versionName>/` trước khi chọn **Set as the latest release** và xuất bản. Giữ nguyên tên hai APK, `latest.json` và `latest-beta.json`. Các tệp JSON chứa tên phiên bản, mã phiên bản và đường dẫn tải APK tương ứng. Nếu chưa có release kèm các tệp trên, ứng dụng sẽ báo lỗi khi kiểm tra thủ công.
+See [AGENTS.md](AGENTS.md) for signing setup and manual releases.
 
 ---
 
-## Tài liệu SmartTube gốc
+## Original SmartTube documentation
 
 [<img src="images/badge_fdroid.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/app.smarttube.fdroid/)
 [<img src="images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/yuliskov/SmartTube/releases)

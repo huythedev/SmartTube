@@ -8,6 +8,10 @@ Bản mod cho Android TV của [huythedev/SmartTube](https://github.com/huythede
 - Để đổi các mục đang hiện, vào **Cài đặt → Chung → Cài đặt bảng điều khiển cạnh**. Mục **Trẻ em** mở nội dung dành cho trẻ. Chế độ trẻ em và mật khẩu Cài đặt vẫn được quản lý riêng.
 - Ứng dụng kiểm tra cập nhật khi khởi động theo cài đặt thông báo. Để kiểm tra ngay, chọn **Cài đặt → Giới thiệu → Kiểm tra bản cập nhật**.
 
+## Tiếp tục phát triển
+
+Đọc [trạng thái bàn giao](HANDOFF.md) trước, sau đó xem [quy ước, lệnh build và kiểm thử](AGENTS.md). Claude Code nhận cùng hướng dẫn qua [CLAUDE.md](CLAUDE.md).
+
 ## Lấy APK sau khi push
 
 Mở [Actions → Build SmartTube Family APK](https://github.com/huythedev/SmartTube/actions/workflows/CI.yml), chọn lần chạy ứng với commit rồi tải tệp trong **Artifacts**. Giải nén trước khi chép APK sang TV.
@@ -16,6 +20,8 @@ Mở [Actions → Build SmartTube Family APK](https://github.com/huythedev/Smart
 - **SmartTube-Family-release** xuất hiện trên nhánh master khi đã cấu hình khóa ký trong GitHub Secrets. Dùng APK stable của bộ này cho TV gia đình. Xem [AGENTS.md](AGENTS.md) để thiết lập CI và kiểm tra trước khi phát hành.
 
 ## Phát hành bản cập nhật
+
+Mỗi lần push lên `master`, GitHub Actions tự kiểm thử, build, ký và xuất bản bản mới nhất. App tự thấy bản cập nhật khi khởi động. Các bước dưới đây chỉ cần khi phát hành thủ công.
 
 Dùng JDK 17, Android SDK 34 và các submodule của dự án. Giữ bản sao an toàn của khóa ký và `keystore.properties` ở ngoài thư mục mã nguồn. Đường dẫn `storeFile` được tính từ thư mục `smarttubetv`. Mỗi lần phát hành cần dùng lại đúng khóa, tăng `versionCode` và đổi `versionName` trong [smarttubetv/build.gradle](smarttubetv/build.gradle).
 

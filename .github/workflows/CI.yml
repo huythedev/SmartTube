@@ -8,10 +8,17 @@ on:
 permissions:
   contents: read
 
+# A slower, older run must never replace a newer release.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      signed: ${{ steps.package.outputs.signed }}
     env:
       SIGN_RELEASE: ${{ github.ref == 'refs/heads/master' && secrets.SIGNING_KEY != '' }}
     steps:
@@ -47,6 +54,7 @@ jobs:
           if-no-files-found: error
 
       - name: Package signed updates on master
+        id: package
         if: env.SIGN_RELEASE == 'true'
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
@@ -62,10 +70,12 @@ jobs:
             "storePassword=${KEY_STORE_PASSWORD:?}" "keyPassword=${KEY_PASSWORD:?}" \
             "keyAlias=${KEY_ALIAS:?}" > keystore.properties
           unset SIGNING_KEY KEY_STORE_PASSWORD KEY_PASSWORD KEY_ALIAS
-          ./gradlew --no-daemon --max-workers=3 :smarttubetv:familyRelease
+          ./gradlew --no-daemon --max-workers=3 :smarttubetv:familyRelease \
+            -PbuildNumber="$GITHUB_RUN_NUMBER" -Pchangelog="$(git log -1 --pretty=%s)"
           for apk in smarttubetv/build/outputs/family/*/*.apk; do
             "$ANDROID_HOME/build-tools/30.0.3/apksigner" verify "$apk"
           done
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload signed APKs and update manifests
         if: env.SIGN_RELEASE == 'true'
@@ -89,3 +99,26 @@ jobs:
             smarttubetv/build/reports/tests/
             smarttubetv/build/reports/lint-results-*.html
           if-no-files-found: warn
+
+  release:
+    needs: build
+    if: needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: SmartTube-Family-release-${{ github.run_number }}
+          path: release
+
+      - name: Publish as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          mapfile -t files < <(find release -type f)
+          test "${#files[@]}" -eq 4
+          gh release create "family-$GITHUB_RUN_NUMBER" "${files[@]}" --target "$GITHUB_SHA" \
+            --title "SmartTube Family build $GITHUB_RUN_NUMBER" --generate-notes --latest

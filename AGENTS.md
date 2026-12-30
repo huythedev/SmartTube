@@ -2,6 +2,21 @@
 
 Tài liệu này áp dụng cho repo `huythedev/SmartTube`, nhánh chính `master`. Giữ hướng dẫn dự án ở đây. `CLAUDE.md` nhập lại tài liệu này bằng `@AGENTS.md` để tránh hai bản khác nhau.
 
+## Đọc trước khi tiếp tục
+
+1. Đọc [HANDOFF.md](HANDOFF.md) để biết trạng thái gần nhất, bằng chứng kiểm thử, vấn đề còn mở và thứ tự xử lý. Nếu người dùng giao việc mới, ưu tiên yêu cầu hiện tại. Không lặp lại các bước đã hoàn thành chỉ vì ghi chú cũ còn nhắc đến chúng.
+2. So sánh nhánh và SHA trong ghi chú với mã đang mở. Chạy các lệnh chỉ đọc dưới đây. Nếu thư mục có thay đổi chưa commit, xác định phần của người dùng trước khi chỉnh sửa.
+3. Đọc mục 3 để tìm nơi cần sửa, mục 4–5 cho giao diện và DIAL, mục 6 cho test, mục 7 cho CI và phiên bản. Với lỗi cụ thể, ghi nhận cách tái hiện và chạy bài kiểm thử gần lỗi nhất trước khi sửa.
+4. Khi bàn giao, cập nhật [HANDOFF.md](HANDOFF.md) theo mục 8. Giữ hướng dẫn có giá trị lâu dài trong tệp này. Trạng thái tạm thời, SHA, đường dẫn artifact và việc còn mở thuộc về HANDOFF.md.
+
+```sh
+git status --short --branch
+git log -3 --oneline --decorate
+git diff --stat
+git diff --cached --stat
+git submodule status --recursive
+```
+
 ## 1. Mục tiêu và phạm vi
 
 SmartTube Family là bản chỉnh sửa SmartTube cho Android TV. Ưu tiên người xem ngồi xa màn hình và người chỉ dùng các phím mũi tên, OK, Back. Màn hình chính cần dễ tìm Trang chủ, Trẻ em, Ghép điện thoại và Cài đặt. Giữ cách điều khiển nhất quán giữa bản stable và beta.
@@ -11,7 +26,7 @@ SmartTube Family là bản chỉnh sửa SmartTube cho Android TV. Ưu tiên ng�
 - Tìm tất cả nơi gọi một hàm trước khi đổi hành vi. Kiểm tra cả Java, Kotlin, AndroidManifest, XML theo flavor và các test. Chọn thay đổi nhỏ nhất xử lý được nguyên nhân.
 - Hạn chế thay đổi thư viện dùng chung nếu sửa ở ứng dụng đã đủ. Giữ kiểu xuống dòng của tệp hiện tại. Repo có cả LF và CRLF.
 - Không đưa mã ghép nối, cookie YouTube, token, thông tin tài khoản, khóa ký hay mật khẩu vào mã nguồn, log, ảnh chụp hoặc artifact.
-- Chỉ push, tạo tag hoặc phát hành khi người dùng yêu cầu hành động tương ứng. Push chạy CI. Xuất bản GitHub Release là một thao tác riêng.
+- Chỉ push, tạo tag hoặc phát hành khi người dùng yêu cầu hành động tương ứng. Push lên `master` chạy CI và, khi có khóa ký, tự xuất bản GitHub Release mới nhất cho trình cập nhật trong app.
 
 ## 2. Thiết lập môi trường
 
@@ -116,7 +131,7 @@ Mỗi push lên một nhánh chạy **Build SmartTube Family APK**. Có thể ch
 
 ### Trước khi phát hành
 
-1. Tăng `versionCode` và đổi `versionName` trong `smarttubetv/build.gradle`. Trình cập nhật so sánh số nguyên `versionCode`. Không đổi mã gói, khóa ký hoặc địa chỉ tìm kiếm Android TV khi cập nhật thông thường.
+1. Khi push lên `master`, CI tự cộng số lần chạy vào `versionCode` và `versionName`, rồi job `release` xuất bản cả bốn tệp. Các bước dưới đây dành cho phát hành thủ công: truyền `-PbuildNumber=<số>` lớn hơn lần chạy CI gần nhất. Không giảm `versionCode` gốc trong `smarttubetv/build.gradle`. Trình cập nhật so sánh số nguyên `versionCode`. Không đổi mã gói, khóa ký hoặc địa chỉ tìm kiếm Android TV khi cập nhật thông thường.
 2. Build bằng `./gradlew :smarttubetv:familyRelease -Pchangelog="Mô tả thay đổi"` hoặc dùng artifact release từ đúng commit đã kiểm tra. Lệnh tạo thư mục `smarttubetv/build/outputs/family/<versionName>/`.
 3. Kiểm tra từng APK bằng `apksigner verify --verbose --print-certs <apk>` và `aapt dump badging <apk>`. So sánh chứng chỉ với bản đã phát hành, đối chiếu mã gói, phiên bản, tên tệp với JSON và kiểm tra `package.downloadUrl`.
 4. Khi được yêu cầu phát hành, tải **cả bốn tệp** lên cùng một GitHub Release công khai trong `huythedev/SmartTube`. Giữ nguyên tên tệp, không tải nguyên ZIP thay cho các tệp. Chọn bản này làm Latest sau khi đủ tệp. Không dùng bản nháp hoặc prerelease cho đường dẫn Latest.
@@ -127,8 +142,19 @@ Mỗi push lên một nhánh chạy **Build SmartTube Family APK**. Có thể ch
 | Stable | `io.github.huythedev.smarttube.stable` | `latest.json` và `SmartTube_stable_<versionName>_universal.apk` |
 | Beta | `io.github.huythedev.smarttube.beta` | `latest-beta.json` và `SmartTube_beta_<versionName>_universal.apk` |
 
-Cấu hình nguồn nằm ở `common/src/ststable/res/values/update_urls.xml` và `common/src/stbeta/res/values/update_urls.xml`. Đừng trộn hai kênh hoặc đổi nguồn cập nhật F-Droid. Khi kiểm tra thủ công báo 404, xem release Latest có đủ tệp hay chưa. Artifact của Actions không tự trở thành tệp GitHub Release.
+Cấu hình nguồn nằm ở `common/src/ststable/res/values/update_urls.xml` và `common/src/stbeta/res/values/update_urls.xml`. Đừng trộn hai kênh hoặc đổi nguồn cập nhật F-Droid. Khi kiểm tra thủ công báo 404, xem release Latest có đủ tệp hay chưa. Nếu lần chạy trên `master` không tạo release, kiểm tra bốn secret ký và job `release`.
 
 ## 8. Bàn giao
 
 Trước khi commit, kiểm tra `git diff --stat`, `git diff --cached --name-status` và `git -c core.whitespace=cr-at-eol diff --cached --check`. Không stage tệp sinh ra, dữ liệu thử nghiệm cá nhân hay thay đổi con trỏ submodule ngoài phạm vi. Sau khi push, theo dõi đúng workflow của commit đến khi kết thúc, đọc log bước lỗi nếu có và kiểm tra danh sách artifact. Báo lại SHA, liên kết lần chạy, nơi lấy APK, kết quả kiểm thử và những việc chưa kiểm chứng trên TV thật.
+
+### Mẫu ghi chú cho agent tiếp theo
+
+Cập nhật mục tương ứng trong HANDOFF.md. Xóa giả thuyết đã bị bác bỏ và thay trạng thái cũ bằng kết quả đã xác minh. Trước khi nêu một kết quả, kiểm tra đúng commit, flavor, loại build và thiết bị.
+
+- **Mốc kiểm tra** — ngày, nhánh, commit thay đổi mã ứng dụng, phiên bản, mã phiên bản.
+- **Đã hoàn tất** — hành vi đã thay đổi, tệp liên quan, lựa chọn cần giữ và lý do.
+- **Bằng chứng** — lệnh đã chạy, số test, mã lỗi nếu có, URL run, loại sự kiện, tên artifact và chữ ký công khai nếu liên quan.
+- **Còn mở** — triệu chứng quan sát được, cách tái hiện, bước đã thử, điều chưa biết. Phân biệt lỗi tại máy, trên Actions và trên TV.
+- **Việc tiếp theo** — một hành động cụ thể có thể thực hiện ngay và cách xác định đã xong. Ghi rõ khi cần TV thật, quyền quản trị hoặc yêu cầu xuất bản.
+- **Phạm vi bàn giao** — thay đổi chưa commit nếu có, tệp chỉ tồn tại trên máy và dữ liệu không được đưa lên repo. Không chép nội dung bí mật vào ghi chú.

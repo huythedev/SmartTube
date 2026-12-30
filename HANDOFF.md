@@ -2,7 +2,9 @@
 
 ## Checkpoint
 
-2026-12-30, branch `master`, app code commit `3958d430`. Published version `33.07.2.3`, version code `2502` (base `2499` plus CI run number 3). Level with upstream `a4e27f4b`.
+2026-12-30, branch `master`, Family now has its own version, `1.0.<CI run number>`. The first is `1.0.6`, version code `2505`. It follows `33.07.2.5`, version code `2504`, and the code keeps counting up. The rules are in AGENTS.md, section 7.
+
+Based on SmartTube 33.07 (`a4e27f4b`).
 
 ## Done
 

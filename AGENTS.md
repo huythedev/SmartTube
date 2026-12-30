@@ -132,7 +132,7 @@ Every push to a branch runs **Build SmartTube Family APK**. To run it manually, 
 
 ### Releases
 
-On a push to `master`, CI adds its run number to `versionCode` and `versionName`, and the `release` job publishes all four files as Latest. Never lower the base `versionCode` in `smarttubetv/build.gradle`, because the updater compares that integer. The first line of the commit message becomes the changelog shown in the app. Do not change the package names, signing key or Android TV search addresses in a normal update.
+On a push to `master`, CI builds with its run number, and the `release` job publishes all four files as Latest. See **Version numbers** below before touching the version. The first line of the commit message becomes the changelog shown in the app. Do not change the package names, signing key or Android TV search addresses in a normal update.
 
 For a manual release:
 
@@ -149,6 +149,38 @@ After any release, check that the JSON and APK download without a GitHub login. 
 
 Update sources are set in `common/src/ststable/res/values/update_urls.xml` and `common/src/stbeta/res/values/update_urls.xml`. Do not mix the two channels or change the F-Droid update source. If a manual check returns 404, check that the Latest release has all its files. If a run on `master` did not create a release, check the four signing secrets and the `release` job.
 
+### Version numbers
+
+SmartTube Family has its own version and does not follow SmartTube's. Both values are in `defaultConfig` of `smarttubetv/build.gradle`:
+
+| Value | Formula | Who uses it |
+| --- | --- | --- |
+| `versionName` | `<major>.<minor>.<CI run number>`, for example `1.0.6` | People: the About screen, update dialog, APK file name and JSON key |
+| `versionCode` | `2499 + <CI run number>`, for example `2505` | Android and the in-app updater. Only this integer decides which build is newer |
+
+Rules:
+
+1. A normal push needs no version edit. CI raises the last part of `versionName` and the `versionCode` together.
+2. Change `major.minor` only when the user asks or agrees. Suggest a minor bump (`1.1`) for a notable new feature and a major bump (`2.0`) for a large redesign or a break in compatibility. Fixes and small UI changes need neither. Edit only the `"1.0."` part of the string.
+3. The last number is the CI run number and never resets. After `1.0.20`, a minor bump gives `1.1.21`, not `1.1.0`. Failed and cancelled runs, and runs on other branches, also use up numbers, so gaps are normal.
+4. Never lower or reset the `versionCode` base `2499`, even when `versionName` looks smaller than before. `1.0.6` replaced `33.07.2.5` because its code is higher. TVs do not see a build with a lower code as an update, and Android refuses to install it over the current one.
+5. The run number belongs to the workflow file. Renaming or replacing `.github/workflows/CI.yml`, or moving to another repo, restarts it at 1. In that case, raise the base in the same commit so that `base + 1` is higher than every published `versionCode`. Check that the `family-<run>` release tags do not collide with old ones.
+6. A build without `-PbuildNumber` is `1.0.0` with code `2499`. It is for local testing and cannot be installed over a published build. To test an upgrade on a TV, pass the latest published run number. A higher number makes the TV ignore the CI release with the same number.
+7. Do not put the upstream version in `versionName`. Record it in the HANDOFF.md checkpoint as `Based on SmartTube <version> (<upstream SHA>)`.
+
+To confirm the live version, read `versionCode` in the published `latest.json`.
+
+### Merging upstream SmartTube
+
+Merge only when the user asks. Upstream is `https://github.com/yuliskov/SmartTube.git`, branch `master`.
+
+1. Start from a clean tree on a new branch, then run `git fetch https://github.com/yuliskov/SmartTube.git master` and `git merge FETCH_HEAD`. Never use **Discard commits** on GitHub or reset to upstream, because that deletes the Family changes.
+2. Upstream changes `versionCode` and `versionName` in most releases, so expect a conflict there. Keep the Family `buildNumber`, `versionCode` and `versionName` lines. Check them even if Git reports no conflict.
+3. Also keep the Family package names, update URLs, signing setup, CI workflow and the Conscrypt test exclusion.
+4. Run `git submodule update --init --recursive`, then the full checks in section 6.
+5. If upstream's `versionCode` has passed ours, do nothing. The package names differ, so the two apps never compare versions.
+6. Update the `Based on SmartTube` line in HANDOFF.md. Merge into `master` and push only with the user's approval, because that publishes a release.
+
 ## 8. Handoff
 
 Before committing, check `git diff --stat`, `git diff --cached --name-status` and `git -c core.whitespace=cr-at-eol diff --cached --check`. Do not stage generated files, personal test data or out-of-scope submodule pointer changes. After pushing, follow that commit's workflow until it finishes, read the log of any failed step and check the artifact list. Report the SHA, run link, where to get the APK, test results and anything not verified on a real TV.
@@ -157,7 +189,7 @@ Before committing, check `git diff --stat`, `git diff --cached --name-status` an
 
 Update the matching section of HANDOFF.md. Remove disproved theories and replace old state with verified results. Before stating a result, check the exact commit, flavor, build type and device.
 
-- **Checkpoint** — date, branch, app code commit, version name, version code.
+- **Checkpoint** — date, branch, app code commit, version name, version code, upstream version and SHA it is based on.
 - **Done** — changed behavior, related files, decisions to keep and why.
 - **Evidence** — commands run, test counts, error codes if any, run URL, event type, artifact names and public signature if relevant.
 - **Open** — observed symptom, how to reproduce it, steps tried, what is unknown. Distinguish local, Actions and TV failures.

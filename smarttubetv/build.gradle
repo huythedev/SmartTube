@@ -26,9 +26,10 @@ android {
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
         // CI passes its run number, so every push to master is newer for the in-app updater.
+        // Family has its own version. Read "Version numbers" in AGENTS.md before changing it or merging upstream.
         def buildNumber = (project.findProperty('buildNumber') ?: 0) as int
         versionCode 2499 + buildNumber
-        versionName "33.07.2" + (buildNumber ? ".$buildNumber" : "")
+        versionName "1.0.$buildNumber"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 

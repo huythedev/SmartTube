@@ -17,6 +17,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 
 import org.junit.Test;
@@ -24,6 +25,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, application = Application.class, qualifiers = "vi-rVN-w960dp-h540dp-land-mdpi")
@@ -63,6 +65,32 @@ public class FamilyBrowseTest {
         sidebar.enableSection(SidebarService.SECTION_CHECK_UPDATES, false);
         sidebar.onProfileChanged();
         assertFalse(sidebar.isSectionPinned(SidebarService.SECTION_CHECK_UPDATES));
+    }
+
+    @Test
+    public void mutedPreviewIsEnabledOnceForOldProfiles() {
+        Application app = RuntimeEnvironment.getApplication();
+        GlobalPreferences.instance(app);
+        MainUIData uiData = MainUIData.instance(app);
+        assertEquals(MainUIData.CARD_PREVIEW_MUTED, uiData.getCardPreviewType());
+
+        AppPrefs prefs = AppPrefs.instance(app);
+        String[] data = new String[24];
+        data[21] = String.valueOf(MainUIData.CARD_PREVIEW_DISABLED);
+        prefs.setProfileData("main_ui_data2", Helpers.mergeData((Object[]) data));
+        uiData.onProfileChanged();
+        assertEquals(MainUIData.CARD_PREVIEW_MUTED, uiData.getCardPreviewType());
+
+        uiData.setCardPreviewType(MainUIData.CARD_PREVIEW_DISABLED);
+        uiData.persistNow();
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks();
+        uiData.onProfileChanged();
+        assertEquals(MainUIData.CARD_PREVIEW_DISABLED, uiData.getCardPreviewType());
+
+        data[21] = String.valueOf(MainUIData.CARD_PREVIEW_FULL);
+        prefs.setProfileData("main_ui_data2", Helpers.mergeData((Object[]) data));
+        uiData.onProfileChanged();
+        assertEquals(MainUIData.CARD_PREVIEW_FULL, uiData.getCardPreviewType());
     }
 
     @Test

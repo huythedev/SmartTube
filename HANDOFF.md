@@ -32,10 +32,18 @@ Based on SmartTube 33.07 (`a4e27f4b`).
 
 - **Updates** (`SECTION_CHECK_UPDATES`) is always in the sidebar, below Settings by default. OK runs the same forced check as Settings → About and opens the install dialog, or says the app is up to date. Older profiles get it once and can hide it.
 - **New version** still appears at the top only when the startup check finds an update.
-- Unit tests cover the position, one-time migration and removal. The button was not tried on a TV.
+- Unit tests cover the position, one-time migration and removal. On the BRAVIA, the button in a local signed `1.0.5` found `1.0.6` and showed the install dialog.
+
+## Card previews
+
+- Resting on a video card for two seconds plays it in the card without sound. This upstream feature was off by default. `MainUIData` now defaults to `CARD_PREVIEW_MUTED`.
+- Older profiles with previews off get it once. Saved field 14 marks that, so a later choice of **Disabled** stays. Profiles set to play with sound keep that. The setting is **Settings → User interface → Card preview**.
+- Muted previews do not change watch history or position, and stop after five minutes.
+- Unit tests cover the default and migration.
 
 ## Open
 
+- Card previews have not been watched on a TV with the rounded cards. Check the corners, focus ring and badge over the playing video, scrolling speed, and casting while a preview plays.
 - Pause, seek and disconnect from the phone were not reported separately.
 - The display-over-other-apps permission was not granted when last checked. Casting while another app is open may not bring SmartTube Family to the front.
 

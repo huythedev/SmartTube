@@ -6,7 +6,7 @@ An Android TV mod from [huythedev/SmartTube](https://github.com/huythedev/SmartT
 - If you turned DIAL off, choose **Pair phone → Show on Wi-Fi** or **Settings → Remote control → Show in YouTube cast list (DIAL)**. The latter is also where you turn it off. A TV on a wired connection can still be found if both devices share a subnet and the router allows multicast. Guest networks, VPNs and device isolation can block discovery.
 - If the Cast list is still empty, use a TV code. Open the left menu, choose **Pair phone** and press OK. In YouTube on the phone, tap **Cast → Link with TV code** and enter the code. If it expires, choose **Get a new code** on the TV.
 - To change the visible sections, go to **Settings → General → Set-up sections**. **Kids** opens children's content. Kids mode and the Settings password are managed separately.
-- The app checks for updates at startup and shows them according to the notification setting. To check now, choose **Settings → About → Check for updates**.
+- The app checks for updates at startup and shows them according to the notification setting. To check now, choose **Updates** in the sidebar, or **Settings → About → Check for updates**.
 
 ## Development
 

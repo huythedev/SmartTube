@@ -28,6 +28,12 @@ Based on SmartTube 33.07 (`a4e27f4b`).
 - `ComplexImageCardView` reserves the info height, so cards stay level while the subtitle follows a short title directly.
 - Checked on the BRAVIA in the home rows, the live grid, Shorts, history and player suggestions. Search results, channel pages, other color schemes and rounded corners turned off were not checked on the TV.
 
+## Updates in the sidebar
+
+- **Updates** (`SECTION_CHECK_UPDATES`) is always in the sidebar, below Settings by default. OK runs the same forced check as Settings → About and opens the install dialog, or says the app is up to date. Older profiles get it once and can hide it.
+- **New version** still appears at the top only when the startup check finds an update.
+- Unit tests cover the position, one-time migration and removal. The button was not tried on a TV.
+
 ## Open
 
 - Pause, seek and disconnect from the phone were not reported separately.

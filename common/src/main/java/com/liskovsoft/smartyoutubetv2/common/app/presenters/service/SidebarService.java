@@ -27,6 +27,7 @@ public class SidebarService implements ProfileChangeListener {
     private boolean mIsSettingsSectionEnabled;
     private int mBootSectionId;
     public static final int SECTION_PAIR_PHONE = 29; // Local section in the built-in ID range
+    public static final int SECTION_CHECK_UPDATES = 30; // Local section in the built-in ID range
     private final static int RESERVED_ID = 100;
 
     private SidebarService(Context context) {
@@ -247,6 +248,7 @@ public class SidebarService implements ProfileChangeListener {
         mDefaultSections.put(R.string.header_history, MediaGroup.TYPE_HISTORY);
         mDefaultSections.put(R.string.header_playlists, MediaGroup.TYPE_USER_PLAYLISTS);
         mDefaultSections.put(R.string.header_settings, MediaGroup.TYPE_SETTINGS);
+        mDefaultSections.put(R.string.header_updates, SECTION_CHECK_UPDATES);
         mDefaultSections.put(R.string.header_channels, MediaGroup.TYPE_CHANNEL_UPLOADS);
         mDefaultSections.put(R.string.header_sports, MediaGroup.TYPE_SPORTS);
         mDefaultSections.put(R.string.header_news, MediaGroup.TYPE_NEWS);
@@ -307,9 +309,14 @@ public class SidebarService implements ProfileChangeListener {
 
         if (mPinnedItems.isEmpty()) {
             initPinnedItems();
-        } else if (!Helpers.parseBoolean(split, 3, false)) {
-            // Add the shortcut once to older profiles and respect later removals.
-            enableSection(SECTION_PAIR_PHONE, true);
+        } else {
+            // Add each shortcut once to older profiles and respect later removals.
+            if (!Helpers.parseBoolean(split, 3, false)) {
+                enableSection(SECTION_PAIR_PHONE, true);
+            }
+            if (!Helpers.parseBoolean(split, 4, false)) {
+                enableSection(SECTION_CHECK_UPDATES, true);
+            }
         }
 
         // Backward compatibility
@@ -331,7 +338,7 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     public void persistState() {
-        mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled, true));
+        mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled, true, true));
     }
 
     @Override

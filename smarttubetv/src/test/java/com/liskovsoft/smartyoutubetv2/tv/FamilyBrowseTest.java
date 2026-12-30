@@ -49,6 +49,23 @@ public class FamilyBrowseTest {
     }
 
     @Test
+    public void updateButtonIsAddedOnceAfterSettings() {
+        Application app = RuntimeEnvironment.getApplication();
+        GlobalPreferences.instance(app);
+        SidebarService sidebar = SidebarService.instance(app);
+        sidebar.enableSection(SidebarService.SECTION_CHECK_UPDATES, false);
+        AppPrefs prefs = AppPrefs.instance(app);
+        String[] data = Helpers.splitData(prefs.getSidebarData());
+        prefs.setSidebarData(Helpers.mergeData(data[0], data[1], data[2], data[3]));
+        sidebar.onProfileChanged();
+        assertEquals(sidebar.getSectionIndex(MediaGroup.TYPE_SETTINGS) + 1,
+                sidebar.getSectionIndex(SidebarService.SECTION_CHECK_UPDATES));
+        sidebar.enableSection(SidebarService.SECTION_CHECK_UPDATES, false);
+        sidebar.onProfileChanged();
+        assertFalse(sidebar.isSectionPinned(SidebarService.SECTION_CHECK_UPDATES));
+    }
+
+    @Test
     public void phoneLabelChangesColorWithRemoteFocus() {
         Application app = RuntimeEnvironment.getApplication();
         app.setTheme(R.style.App_Theme_DarkGrey_Browse);

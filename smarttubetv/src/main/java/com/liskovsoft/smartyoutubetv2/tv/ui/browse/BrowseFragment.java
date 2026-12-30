@@ -127,7 +127,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         getHeadersSupportFragment().setOnHeaderClickedListener(
                 (viewHolder, row) -> {
                     long headerId = row.getHeaderItem().getId();
-                    if (headerId == SidebarService.SECTION_PAIR_PHONE) {
+                    if (headerId == SidebarService.SECTION_PAIR_PHONE || headerId == SidebarService.SECTION_CHECK_UPDATES) {
                         BrowseSection section = ((SectionHeaderItem) row.getHeaderItem()).getSection();
                         ((ErrorFragmentData) section.getData()).onAction();
                         return;

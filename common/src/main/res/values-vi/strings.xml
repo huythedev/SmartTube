@@ -526,7 +526,8 @@
     <string name="clear_search_history">Xóa lịch sử tìm kiếm</string>
     <string name="remove_from_subscriptions">Ẩn</string>
     <string name="unlock_all_formats">Mở khoá tất cả định dạng video</string>
-    <string name="update_found">Cập nhật</string>
+    <string name="update_found">Có bản mới</string>
+    <string name="header_updates">Cập nhật</string>
     <string name="header_kids_home">Trẻ em</string>
     <string name="header_trending">Thịnh hành</string>
     <string name="player_likes_count">Hiển thị lượt thích/không thích</string>

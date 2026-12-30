@@ -66,7 +66,7 @@ The app's Java classes are under `src/main/java/com/liskovsoft/smartyoutubetv2/`
 2. Merely moving over Pair phone must not create a code or change a setting. Both the OK key and the button in the content pane must go through the Settings password check when one is set.
 3. Check text and icon contrast on both normal and focused backgrounds. Do not tint channel images loaded from the network. Test accented Vietnamese, long labels, the 960 × 540 dp TV layout and large font sizes.
 4. Add the default string and its Vietnamese translation together. Do not hardcode UI text in Java. Keep format specifiers and argument order when translating.
-5. Respect items that were pinned, renamed, reordered or hidden per profile. Do not change saved numeric IDs. `SECTION_PAIR_PHONE` uses ID 29. In `SidebarService`, the fourth saved field marks that the button was added to an old profile. Do not pin it again after the user unpins it.
+5. Respect items that were pinned, renamed, reordered or hidden per profile. Do not change saved numeric IDs. `SECTION_PAIR_PHONE` uses ID 29 and `SECTION_CHECK_UPDATES` uses ID 30. In `SidebarService`, the fourth and fifth saved fields mark that each button was added to an old profile. Do not pin a button again after the user unpins it.
 6. Kids is a content category. When changing child features, check kids mode, the account password and the Settings password separately. Opening the category does not turn on parental controls.
 
 ## 5. Diagnosing casting

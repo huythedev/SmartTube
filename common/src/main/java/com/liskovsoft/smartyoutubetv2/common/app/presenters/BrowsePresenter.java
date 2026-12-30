@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -27,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.ChannelUploadsMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.SectionMenuPresenter;
@@ -204,6 +206,23 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             @Override
             public String getActionText() {
                 return getContext().getString(R.string.show_tv_code);
+            }
+        }));
+        mSectionsMapping.put(SidebarService.SECTION_CHECK_UPDATES, new BrowseSection(SidebarService.SECTION_CHECK_UPDATES,
+                getContext().getString(R.string.header_updates), BrowseSection.TYPE_ERROR, R.drawable.icon_update, false, new ErrorFragmentData() {
+            @Override
+            public void onAction() {
+                AppUpdatePresenter.instance(getContext()).start(true);
+            }
+
+            @Override
+            public String getMessage() {
+                return String.format("%s %s", getContext().getString(R.string.app_name), AppInfoHelpers.getAppVersionName(getContext()));
+            }
+
+            @Override
+            public String getActionText() {
+                return getContext().getString(R.string.check_for_updates);
             }
         }));
         mSectionsMapping.put(MediaGroup.TYPE_SHORTS, new BrowseSection(MediaGroup.TYPE_SHORTS, getContext().getString(R.string.header_shorts), BrowseSection.TYPE_SHORTS_GRID, R.drawable.icon_shorts));

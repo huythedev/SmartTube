@@ -7,6 +7,10 @@
     <dimen name="card_height">135dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">14sp</dimen>
+    <dimen name="card_badge_margin">6dp</dimen>
+    <dimen name="card_focus_ring_width">3dp</dimen>
+    <dimen name="card_info_padding_horizontal">4dp</dimen>
+    <dimen name="card_info_padding_top">10dp</dimen>
 
     <dimen name="shorts_card_width">120dp</dimen>
     <dimen name="shorts_card_height">200dp</dimen>
@@ -96,7 +100,7 @@
     -->
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
-    <dimen name="grid_item_horizontal_spacing">15dp</dimen>
+    <dimen name="grid_item_horizontal_spacing">20dp</dimen>
     <dimen name="grid_item_vertical_spacing">15dp</dimen>
     <dimen name="grid_horizontal_margin">25dp</dimen>
 

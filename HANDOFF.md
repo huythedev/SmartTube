@@ -16,17 +16,24 @@
 - The two JSON files and both APKs of release `family-3` download without a login. Both APKs have the certificate above and version code 2502.
 - Sony BRAVIA, Android 12, signed stable `33.07.2`: a Mac on the same Wi-Fi received DIAL replies to 5 of 5 searches, and read `dd.xml` and the YouTube app status.
 - On the same TV the app found and downloaded `33.07.2.3` and showed **Install update**. Android then asked to allow installs from this source.
+- The user completed the in-app upgrade from `33.07.2` to `33.07.2.3` (version code 2502) on the TV.
+- The original `org.smarttube.stable` was uninstalled at the user's request and the TV restarted. DIAL still answered 5 of 5 searches.
+- The user then confirmed that casting from their phone works.
+
+## Video cards
+
+- `VideoCardPresenter` cards have no slab. `ComplexImageView` rounds the thumbnail and draws the focus ring, which uses `cardSelectedBackground`. Row and grid shadows and rounding stay off, because they would outline the whole card.
+- `ComplexImageCardView` reserves the info height, so cards stay level while the subtitle follows a short title directly.
+- Checked on the BRAVIA in the home rows, the live grid, Shorts, history and player suggestions. Search results, channel pages, other color schemes and rounded corners turned off were not checked on the TV.
 
 ## Open
 
-- The in-app upgrade was not completed. It needs the user to allow installs from SmartTube Family on the TV. Profile preservation is therefore untested.
-- Casting from a real phone is untested: pairing, playback, pause, seek and disconnect.
-- The display-over-other-apps permission is not granted on the TV. Casting while another app is open may not bring SmartTube Family to the front.
-- One update check, before any release existed, logged a JSON error. This is expected without a release.
+- Pause, seek and disconnect from the phone were not reported separately.
+- The display-over-other-apps permission was not granted when last checked. Casting while another app is open may not bring SmartTube Family to the front.
 
 ## Next
 
-On the TV, choose **Update → Install update**, allow the source and finish the install. Done when the installed version code is 2502 or higher and settings are kept. Then cast from a phone to **SmartTube Family (BRAVIA 3)**, not the original app's **BRAVIA 3 (SmartTube)**.
+No required work. Commit and push these notes with the next app change, because every push to `master` publishes a release.
 
 ## Handoff scope
 

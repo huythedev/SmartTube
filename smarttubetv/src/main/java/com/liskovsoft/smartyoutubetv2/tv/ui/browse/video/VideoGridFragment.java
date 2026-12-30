@@ -93,7 +93,8 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
         presenter.setNumberOfColumns(
                 GridFragmentHelper.getMaxColsNum(getContext(), isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale)
         );
-        presenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
+        presenter.setShadowEnabled(false); // VideoCardPresenter shapes only the thumbnail
+        presenter.enableChildRoundedCorners(false);
         setGridPresenter(presenter);
 
         if (mGridAdapter == null) {
@@ -244,10 +245,6 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
 
     protected boolean isShorts() {
         return false;
-    }
-
-    private MainUIData getMainUIData() {
-        return MainUIData.instance(getContext());
     }
 
     private final class ItemViewLongPressedListener implements OnItemLongPressedListener {

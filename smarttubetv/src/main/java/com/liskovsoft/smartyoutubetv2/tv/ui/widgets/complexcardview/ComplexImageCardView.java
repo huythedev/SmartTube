@@ -1,9 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
+import android.graphics.Paint.FontMetricsInt;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.ImageView.ScaleType;
 import android.widget.TextView;
 import androidx.leanback.widget.ImageCardView;
@@ -140,7 +142,7 @@ public class ComplexImageCardView extends ImageCardView {
         }
 
         titleView.setMaxLines(lines);
-        titleView.setLines(lines);
+        updateInfoMinHeight();
     }
 
     public void setContentLinesNum(int lines) {
@@ -151,7 +153,34 @@ public class ComplexImageCardView extends ImageCardView {
         }
 
         contentView.setMaxLines(lines);
-        contentView.setLines(lines);
+        updateInfoMinHeight();
+    }
+
+    /**
+     * Short titles keep the subtitle right below them, while all cards in a row stay equally high.
+     */
+    private void updateInfoMinHeight() {
+        View info = findViewById(R.id.info_field);
+        TextView title = findViewById(R.id.title_text);
+        TextView content = findViewById(R.id.content_text);
+
+        if (info == null || title == null || content == null) {
+            return;
+        }
+
+        info.setMinimumHeight(info.getPaddingTop() + info.getPaddingBottom()
+                + ((MarginLayoutParams) title.getLayoutParams()).bottomMargin
+                + getMaxTextHeight(title) + getMaxTextHeight(content));
+    }
+
+    private static int getMaxTextHeight(TextView view) {
+        FontMetricsInt metrics = view.getPaint().getFontMetricsInt();
+        return view.getMaxLines() * view.getLineHeight()
+                + metrics.ascent - metrics.top + metrics.bottom - metrics.descent;
+    }
+
+    public void setThumbnailStyle(boolean rounded, int focusColor) {
+        mComplexImageView.setThumbnailStyle(rounded, focusColor);
     }
 
     public void enableBadge(boolean enabled) {

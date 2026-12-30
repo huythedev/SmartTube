@@ -22,6 +22,8 @@
     <color name="card_default_background">#0096a6</color>
     <color name="card_default_background_dark">#004B53</color>
     <color name="card_default_text">#FFFFFF</color>
+    <color name="card_badge_background">#CC000000</color>
+    <color name="card_thumbnail_placeholder">#1FFFFFFF</color>
 
     <!-- Browse fragment colors -->
     <color name="shelf_background">#282828</color>

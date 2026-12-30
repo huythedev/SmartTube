@@ -2,15 +2,21 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Outline;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.os.Build.VERSION;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ImageView.ScaleType;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import androidx.annotation.RequiresApi;
 
 import com.bumptech.glide.Glide;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -109,7 +115,42 @@ public class ComplexImageView extends RelativeLayout {
             return;
         }
 
-        mBadgeText.setBackgroundColor(color);
+        ((GradientDrawable) mBadgeText.getBackground().mutate()).setColor(color);
+    }
+
+    public void setThumbnailStyle(boolean rounded, int focusColor) {
+        int radius = rounded ? getResources().getDimensionPixelSize(R.dimen.lb_rounded_rect_corner_radius) : 0;
+
+        GradientDrawable ring = new GradientDrawable();
+        ring.setCornerRadius(radius);
+        ring.setStroke(getResources().getDimensionPixelSize(R.dimen.card_focus_ring_width), focusColor);
+        StateListDrawable focusRing = new StateListDrawable();
+        focusRing.addState(new int[]{android.R.attr.state_selected}, ring);
+        findViewById(R.id.focus_ring).setBackground(focusRing);
+
+        if (rounded && VERSION.SDK_INT >= 21) {
+            RoundedOutline.apply(this, radius);
+        }
+    }
+
+    // ViewOutlineProvider: NoClassDefFoundError on API 19
+    @RequiresApi(21)
+    private static class RoundedOutline extends ViewOutlineProvider {
+        private final int mRadius;
+
+        private RoundedOutline(int radius) {
+            mRadius = radius;
+        }
+
+        static void apply(View view, int radius) {
+            view.setOutlineProvider(new RoundedOutline(radius));
+            view.setClipToOutline(true);
+        }
+
+        @Override
+        public void getOutline(View view, Outline outline) {
+            outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), mRadius);
+        }
     }
 
     /**

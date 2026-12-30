@@ -9,11 +9,16 @@
         android:id="@+id/main_image_wrapper"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/card_thumbnail_placeholder"
         app:layout_viewType="main">
     </com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageView>
 
     <androidx.leanback.widget.NonOverlappingRelativeLayout
         android:id="@+id/info_field"
+        android:background="@null"
+        android:paddingStart="@dimen/card_info_padding_horizontal"
+        android:paddingTop="@dimen/card_info_padding_top"
+        android:paddingEnd="@dimen/card_info_padding_horizontal"
         style="?attr/imageCardViewInfoAreaStyle">
     </androidx.leanback.widget.NonOverlappingRelativeLayout>
 
